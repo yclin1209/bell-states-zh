@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四個 Bell 態：推導、量測相關性與糾纏</title>
+<style>
+:root{--bg:#fff;--fg:#1f2933;--mute:#5b6673;--card:#f1f4ee;--line:#d6dcd2;--navy:#14213d;--green:#3d6b1f;--blue:#2563a8;--red:#a8324a}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--fg:#e8ecef;--mute:#a3adb8;--card:#1c232c;--line:#323c47;--navy:#cfdcff;--green:#93c472;--blue:#7cb2ee;--red:#f08ba0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 "Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+h1{color:var(--navy);font-size:1.9rem;margin:.2em 0}
+h2{color:var(--navy);margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+h3{margin-bottom:.3em}
+nav a{margin-right:14px;color:var(--blue);white-space:nowrap}
+.card{background:var(--card);border-radius:10px;padding:14px 18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid .card{margin:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}
+th{background:var(--card)}
+math[display=block]{margin:10px 0;font-size:1.12em}
+pre{background:var(--card);padding:12px;border-radius:8px;overflow-x:auto;font:15px/1.5 Consolas,monospace}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg);font-weight:700}
+input[type=range]{width:100%}
+.bar{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.8em;gap:8px;align-items:center;margin:4px 0}
+.bar div.t{background:var(--line);border-radius:5px;height:18px;overflow:hidden}
+.bar div.t i{display:block;height:100%;background:var(--green)}
+.big{font-size:1.5rem;font-weight:700;color:var(--blue)}
+.mute{color:var(--mute);font-size:.92rem}
+.pos{color:var(--green);font-weight:700}.neg{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>四個 Bell 態</h1>
+<p>四個彼此正交的最大糾纏態，構成兩量子位元的 Bell 基底。本頁依序說明：怎麼產生、量起來有什麼相關性、為什麼是糾纏。</p>
+<nav><a href="#def">定義</a><a href="#derive">推導</a><a href="#corr">相關性</a><a href="#lab">互動實驗</a><a href="#ent">糾纏性質</a><a href="#chsh">CHSH</a><a href="#use">應用</a></nav>
+<p class="mute">記號：|q<sub>0</sub>q<sub>1</sub>⟩，左邊是第 0 個量子位元。內容是理想量子力學的理論推導，不含雜訊，也不是硬體量測結果。</p>
+
+<h2 id="def">1. 定義</h2>
+<div class="grid">
+<div class="card"><h3>Φ⁺</h3><math display="block"><mfrac><mrow><mo stretchy="false">|00⟩</mo><mo stretchy="false">+</mo><mo stretchy="false">|11⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></math>兩位元相同，相位 +</div>
+<div class="card"><h3>Φ⁻</h3><math display="block"><mfrac><mrow><mo stretchy="false">|00⟩</mo><mo stretchy="false">−</mo><mo stretchy="false">|11⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></math>兩位元相同，相位 −</div>
+<div class="card"><h3>Ψ⁺</h3><math display="block"><mfrac><mrow><mo stretchy="false">|01⟩</mo><mo stretchy="false">+</mo><mo stretchy="false">|10⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></math>兩位元相反，相位 +</div>
+<div class="card"><h3>Ψ⁻</h3><math display="block"><mfrac><mrow><mo stretchy="false">|01⟩</mo><mo stretchy="false">−</mo><mo stretchy="false">|10⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></math>兩位元相反，相位 −（單重態）</div>
+</div>
+<p>四個態彼此正交且歸一，構成兩量子位元空間的一組基底（Bell 基底）。</p>
+
+<h2 id="derive">2. 數學推導</h2>
+<h3>2.1 電路：H 接 CNOT</h3>
+<pre>q0 ── H ──●──
+          │
+q1 ───────⊕──</pre>
+<p>第一步，Hadamard 作用在 q0 上（x、y 為 0 或 1）：</p>
+<math display="block"><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">⊗</mo><mi>I</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mi>x</mi><mi>y</mi><mo stretchy="false">⟩</mo><mo stretchy="false">=</mo><mfrac><mrow><mo stretchy="false">|0</mo><mi>y</mi><mo stretchy="false">⟩</mo><mo stretchy="false">+</mo><msup><mrow><mo stretchy="false">(</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>x</mi></msup><mo stretchy="false">|1</mo><mi>y</mi><mo stretchy="false">⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
+<p>第二步，CNOT 在控制位為 1 時翻轉 q1：</p>
+<math display="block"><mrow><mo stretchy="false">|</mo><msub><mi>β</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo stretchy="false">⟩</mo><mo stretchy="false">=</mo><mfrac><mrow><mo stretchy="false">|0,</mo><mi>y</mi><mo stretchy="false">⟩</mo><mo stretchy="false">+</mo><msup><mrow><mo stretchy="false">(</mo><mo stretchy="false">−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>x</mi></msup><mo stretchy="false">|1,</mo><mn>1</mn><mo stretchy="false">⊕</mo><mi>y</mi><mo stretchy="false">⟩</mo></mrow><msqrt><mn>2</mn></msqrt></mfrac></mrow></math>
+<p>所以輸入的 <b>x 決定相位</b>，<b>y 決定兩位元相同或相反</b>。</p>
+<div class="tw"><table><tr><th>輸入 |xy⟩</th><th>H 之後</th><th>CNOT 之後</th><th>名稱</th></tr>
+<tr><td>|00⟩</td><td>(|00⟩+|10⟩)/√2</td><td>(|00⟩+|11⟩)/√2</td><td>Φ⁺</td></tr>
+<tr><td>|10⟩</td><td>(|00⟩−|10⟩)/√2</td><td>(|00⟩−|11⟩)/√2</td><td>Φ⁻</td></tr>
+<tr><td>|01⟩</td><td>(|01⟩+|11⟩)/√2</td><td>(|01⟩+|10⟩)/√2</td><td>Ψ⁺</td></tr>
+<tr><td>|11⟩</td><td>(|01⟩−|11⟩)/√2</td><td>(|01⟩−|10⟩)/√2</td><td>Ψ⁻</td></tr></table></div>
+<h3>2.2 只動一邊就能互換</h3>
+<p>從 Φ⁺ 出發，只對 q0 做單量子位元閘：</p>
+<div class="tw"><table><tr><th>對 q0 的操作</th><td>I</td><td>Z</td><td>X</td><td>ZX（先 X 再 Z）</td></tr><tr><th>結果</th><td>Φ⁺</td><td>Φ⁻</td><td>Ψ⁺</td><td>Ψ⁻</td></tr></table></div>
+<p>這就是超密集編碼的基礎：只碰一個量子位元，卻能產生四個可完全區分的兩位元態。</p>
+<h3>2.3 反向：Bell 量測</h3>
+<p>H 與 CNOT 都可逆。先做 CNOT、再對 q0 做 H，|β<sub>xy</sub>⟩ 就變回 |xy⟩，直接量測即可分辨四個態。</p>
+
+<h2 id="corr">3. 量測相關性</h2>
+<h3>3.1 單邊結果完全隨機</h3>
+<p>四個態的任一邊，無論量哪個方向，±1 各 1/2。只看一邊分不出是哪個態，資訊藏在兩邊結果的<b>關聯</b>裡。</p>
+<h3>3.2 三個基底的相關值</h3>
+<p>結果記為 ±1，相關值是兩邊結果乘積的期望值 ⟨σ⊗σ⟩。+1 表示必定相同，−1 表示必定相反。</p>
+<div class="tw"><table><tr><th>態</th><th>⟨XX⟩</th><th>⟨YY⟩</th><th>⟨ZZ⟩</th></tr>
+<tr><td>Φ⁺</td><td class="pos">+1</td><td class="neg">−1</td><td class="pos">+1</td></tr>
+<tr><td>Φ⁻</td><td class="neg">−1</td><td class="pos">+1</td><td class="pos">+1</td></tr>
+<tr><td>Ψ⁺</td><td class="pos">+1</td><td class="pos">+1</td><td class="neg">−1</td></tr>
+<tr><td>Ψ⁻</td><td class="neg">−1</td><td class="neg">−1</td><td class="neg">−1</td></tr></table></div>
+<p>例：Φ⁺ 的 ⟨XX⟩。X⊗X 把 |00⟩ 與 |11⟩ 互換，Φ⁺ 不變，所以期望值是 +1；Φ⁻ 會多一個負號，所以是 −1。</p>
+<p>Bell 態的密度矩陣可以直接用這三個數寫出（XX 表示 X⊗X，II 表示 I⊗I；一般的兩量子位元態不能只靠這三個數重建）：</p>
+<math display="block"><mrow><mi>ρ</mi><mo stretchy="false">=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo stretchy="false">(</mo><mi>I</mi><mi>I</mi><mo stretchy="false">+</mo><msub><mi>c</mi><mi>x</mi></msub><mi>X</mi><mi>X</mi><mo stretchy="false">+</mo><msub><mi>c</mi><mi>y</mi></msub><mi>Y</mi><mi>Y</mi><mo stretchy="false">+</mo><msub><mi>c</mi><mi>z</mi></msub><mi>Z</mi><mi>Z</mi><mo stretchy="false">)</mo></mrow></math>
+<h3>3.3 任意角度</h3>
+<p>兩邊各在 X–Z 平面選角度 a、b，量 A = cos a·Z + sin a·X。交叉項 ⟨ZX⟩、⟨XZ⟩ 為 0，所以</p>
+<math display="block"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo stretchy="false">=</mo><msub><mi>c</mi><mi>z</mi></msub><mi>cos</mi><mspace width="0.17em"/><mi>a</mi><mi>cos</mi><mspace width="0.17em"/><mi>b</mi><mo stretchy="false">+</mo><msub><mi>c</mi><mi>x</mi></msub><mi>sin</mi><mspace width="0.17em"/><mi>a</mi><mi>sin</mi><mspace width="0.17em"/><mi>b</mi></mrow></math>
+<p class="mute">窄螢幕上表格可左右滑動。</p>
+<div class="tw"><table><tr><th>態</th><td>Φ⁺</td><td>Φ⁻</td><td>Ψ⁺</td><td>Ψ⁻</td></tr><tr><th>E(a,b)</th><td>cos(a−b)</td><td>cos(a+b)</td><td>−cos(a+b)</td><td>−cos(a−b)</td></tr></table></div>
+<p>聯合機率：P(s,t) = (1 + s·t·E)/4，其中 s、t = ±1。</p>
+
+<h2 id="lab">4. 互動實驗</h2>
+<div class="card">
+<div id="pick" role="group" aria-label="選擇 Bell 態"></div>
+<label>A 的量測角度 a = <b id="va"></b>°<input id="a" type="range" min="0" max="180" step="5" value="0"></label>
+<label>B 的量測角度 b = <b id="vb"></b>°<input id="b" type="range" min="0" max="180" step="5" value="0"></label>
+<p class="mute">0° 是 Z 基底，90° 是 X 基底。</p>
+<p>E(a,b) = <span class="big" id="e"></span></p>
+<div id="bars"></div>
+<button id="shot">抽樣 1000 次</button> <span class="mute">瀏覽器亂數模擬理論分布</span>
+<p id="res" aria-live="polite"></p>
+</div>
+
+<h2 id="ent">5. 糾纏性質</h2>
+<h3>5.1 不能拆成兩個單獨的態</h3>
+<p>假設 Φ⁺ = (α|0⟩+β|1⟩) ⊗ (γ|0⟩+δ|1⟩)。比較係數：</p>
+<math display="block"><mrow><mi>α</mi><mi>γ</mi><mo stretchy="false">=</mo><mi>β</mi><mi>δ</mi><mo stretchy="false">=</mo><mfrac><mn>1</mn><msqrt><mn>2</mn></msqrt></mfrac><mo stretchy="false">,</mo><mspace width="1em"/><mi>α</mi><mi>δ</mi><mo stretchy="false">=</mo><mi>β</mi><mi>γ</mi><mo stretchy="false">=</mo><mn>0</mn></mrow></math>
+<p>前式要求四個係數都不為 0，後式要求至少有一個為 0，矛盾。其他三態同理。</p>
+<h3>5.2 整體是純態，局部是最大混合態</h3>
+<math display="block"><mrow><msub><mi>ρ</mi><mi>A</mi></msub><mo stretchy="false">=</mo><msub><mi mathvariant="normal">Tr</mi><mi>B</mi></msub><mi>ρ</mi><mo stretchy="false">=</mo><mfrac><mi>I</mi><mn>2</mn></mfrac></mrow></math>
+<div class="tw"><table><tr><th>指標</th><th>值（四態相同）</th><th>意義</th></tr>
+<tr><td>整體純度 Tr ρ²</td><td>1</td><td>整體是純態</td></tr>
+<tr><td>局部純度 Tr ρ<sub>A</sub>²</td><td>1/2</td><td>單邊是最大混合態</td></tr>
+<tr><td>Schmidt 係數</td><td>1/√2、1/√2</td><td>秩 2，故為糾纏</td></tr>
+<tr><td>糾纏熵 S(ρ<sub>A</sub>)</td><td>1 ebit</td><td>兩量子位元的最大值</td></tr>
+<tr><td>Concurrence</td><td>1</td><td>最大糾纏</td></tr>
+<tr><td>部分轉置特徵值</td><td>½、½、½、−½</td><td>出現負值（PPT 判據），negativity = ½</td></tr></table></div>
+<h3>5.3 只看 ZZ 不夠</h3>
+<p>一半機率給 00、一半給 11 的古典混合，也只會看到 00 和 11：</p>
+<div class="tw"><table><tr><th></th><th>⟨XX⟩</th><th>⟨YY⟩</th><th>⟨ZZ⟩</th></tr><tr><td>Φ⁺</td><td>+1</td><td>−1</td><td>+1</td></tr><tr><td>古典混合 ½(|00⟩⟨00|+|11⟩⟨11|)</td><td>0</td><td>0</td><td>+1</td></tr></table></div>
+<p>要換基底才分得出來。實驗上可用保真度 F = ⟨Bell 目標態|ρ<sub>實驗</sub>|Bell 目標態⟩ 判斷：F = (1 ± ⟨XX⟩ ± ⟨YY⟩ ± ⟨ZZ⟩)/4（正負號取該態表中的值），F &gt; 1/2 是糾纏的充分條件（F ≤ 1/2 不代表沒有糾纏）。實驗上應看統計信賴下界是否超過 1/2，不只看點估計。</p>
+<h3>5.4 不能傳訊息</h3>
+<p>不論 A 選什麼基底，B 單邊看到的都是 I/2。相關性要等兩邊用古典通道比對結果才看得到，所以不能超光速通訊。</p>
+
+<h2 id="chsh">6. CHSH 不等式</h2>
+<p>兩邊各有兩種量測設定：</p>
+<math display="block"><mtable><mtr><mtd><mrow><mi>S</mi><mo stretchy="false">=</mo><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo stretchy="false">+</mo><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">,</mo><msup><mi>b</mi><mo>′</mo></msup><mo stretchy="false">)</mo></mrow></mtd></mtr><mtr><mtd><mrow><mo stretchy="false">+</mo><mi>E</mi><mo stretchy="false">(</mo><msup><mi>a</mi><mo>′</mo></msup><mo stretchy="false">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo stretchy="false">−</mo><mi>E</mi><mo stretchy="false">(</mo><msup><mi>a</mi><mo>′</mo></msup><mo stretchy="false">,</mo><msup><mi>b</mi><mo>′</mo></msup><mo stretchy="false">)</mo></mrow></mtd></mtr></mtable></math>
+<p>在<b>局域性</b>，以及<b>量測設定與隱變數獨立</b>等假設下，局域隱變數模型滿足 |S| ≤ 2。以確定性模型為例：四個結果事先已定為 ±1，A(B+B′) + A′(B−B′) = ±2，對同一個隱變數分布平均即得（隨機的局域模型也受同一界限）。量子力學的上限是 2√2 ≈ 2.828，四個 Bell 態都能達到。</p>
+<p>取 a = 0°、a′ = 90°，Bob 的角度依所選的態如下（使用上面互動實驗選的態）：</p>
+<div class="card"><p id="chs"></p></div>
+<p class="mute">這個區塊的角度是獨立計算的，部分為負角度或超出上方滑桿的 0°～180°，無法直接照填。</p>
+<p class="mute">本頁顯示的是理論值與電腦模擬，不是實驗證據；實際的 Bell 實驗還要處理統計不確定性與各種漏洞。在上述假設下，違反不等式才能排除局域隱變數解釋；但不是所有糾纏態都會違反 CHSH。</p>
+
+<h2 id="use">7. 常見應用</h2>
+<ul><li><b>量子隱形傳態</b>：共享一對 Bell 態，發送端做 Bell 量測、傳 2 個古典位元，接收端依此做修正，即可取得未知量子態（原輸入態不保留）。</li>
+<li><b>超密集編碼</b>：共享一對 Bell 態，傳 1 個量子位元即可送 2 個古典位元。</li>
+<li><b>量子金鑰分發</b>：E91 利用 Bell 相關性的統計檢查來評估共享糾纏與金鑰安全性；完整協定另需參數估計及古典後處理。</li>
+<li><b>糾纏交換</b>：做量子中繼器的基本步驟。</li></ul>
+</main>
+<script>
+const S=[{n:'Φ⁺',x:1,z:1},{n:'Φ⁻',x:-1,z:1},{n:'Ψ⁺',x:1,z:-1},{n:'Ψ⁻',x:-1,z:-1}];
+let cur=0;
+const $=i=>document.getElementById(i), rad=d=>d*Math.PI/180, f=v=>(Math.abs(v)<5e-4?0:v).toFixed(3);
+const E=(s,a,b)=>s.z*Math.cos(rad(a))*Math.cos(rad(b))+s.x*Math.sin(rad(a))*Math.sin(rad(b));
+const O=[[1,1,'+ +'],[1,-1,'+ −'],[-1,1,'− +'],[-1,-1,'− −']];
+function probs(){const e=E(S[cur],+$('a').value,+$('b').value);return O.map(o=>Math.max(0,(1+o[0]*o[1]*e)/4));}
+function draw(){
+  const a=+$('a').value,b=+$('b').value,p=probs();
+  $('va').textContent=a;$('vb').textContent=b;$('e').textContent=f(E(S[cur],a,b));
+  $('bars').innerHTML=O.map((o,i)=>`<div class="bar"><span>${o[2]}</span><div class="t"><i style="width:${p[i]*100}%"></i></div><span>${(p[i]*100).toFixed(1)}%</span></div>`).join('');
+  $('res').textContent='';
+  [...$('pick').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===cur));
+  const s=S[cur], b1=Math.atan2(s.x,s.z)*180/Math.PI, b2=Math.atan2(-s.x,s.z)*180/Math.PI;
+  const v=[E(s,0,b1),E(s,0,b2),E(s,90,b1),E(s,90,b2)];
+  $('chs').innerHTML=`<b>${s.n}</b>：b = ${b1.toFixed(0)}°、b′ = ${b2.toFixed(0)}°<br>S = ${f(v[0])} + ${f(v[1])} + ${f(v[2])} − (${f(v[3])}) = <span class="big">${f(v[0]+v[1]+v[2]-v[3])}</span>`;
+}
+S.forEach((s,i)=>{const btn=document.createElement('button');btn.textContent=s.n;btn.onclick=()=>{cur=i;draw()};$('pick').appendChild(btn);$('pick').append()});
+$('a').oninput=$('b').oninput=draw;
+$('shot').onclick=()=>{const p=probs(),c=[0,0,0,0];for(let k=0;k<1000;k++){let r=Math.random(),i=0;while(i<3&&r>=p[i]){r-=p[i];i++}c[i]++}
+  $('res').textContent=O.map((o,i)=>`${o[2]}：${c[i]}`).join('　')+`　→ E ≈ ${((c[0]-c[1]-c[2]+c[3])/1000).toFixed(3)}`;};
+draw();
+</script>
+</body>
+</html>
